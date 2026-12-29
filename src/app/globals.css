@@ -33,3 +33,43 @@ body {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
   font-size: 16px;
 }
+
+/* Clickable places inside the 360° walk-through */
+.tour-spot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  text-align: left;
+  cursor: pointer;
+  animation: tour-spot-pulse 2s ease-in-out infinite;
+}
+.tour-spot-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--dot);
+  font-size: 18px;
+}
+.tour-spot-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #111827;
+}
+.tour-spot-rating {
+  display: block;
+  font-size: 11px;
+  color: #4b5563;
+}
+@keyframes tour-spot-pulse {
+  50% { transform: scale(1.05); }
+}

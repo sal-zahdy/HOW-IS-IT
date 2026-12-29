@@ -7,11 +7,18 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchCriteria, fetchPlaces } from "@/lib/data";
 import { CATEGORIES, type Criterion, type Place, type PlaceCategory } from "@/lib/types";
 import { PlaceSheet } from "@/components/PlaceSheet";
+import { sceneForPlace } from "@/lib/tour";
 
 // Leaflet touches `window`, so the map only renders in the browser.
 const CampusMap = dynamic(() => import("@/components/CampusMap"), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-gray-100" />,
+});
+
+// The 360° viewer uses WebGL, so it also only loads in the browser, and only when opened.
+const Tour = dynamic(() => import("@/components/Tour"), {
+  ssr: false,
+  loading: () => <div className="fixed inset-0 z-[1500] animate-pulse bg-gray-900" />,
 });
 
 export default function Home() {
@@ -21,6 +28,9 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // null = map view; otherwise the walk-through is open ("" starts at the entrance).
+  const [tourStart, setTourStart] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const loadPlaces = useCallback(() => {
     fetchPlaces(createClient())
@@ -52,14 +62,25 @@ export default function Home() {
       <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-col gap-2 p-3">
         <div className="pointer-events-auto flex items-center justify-between rounded-xl bg-white/95 px-3 py-2 shadow">
           <h1 className="text-lg font-semibold">Campus Map</h1>
-          {user && (
+          <div className="flex items-center gap-3">
             <button
-              className="text-sm text-gray-600 underline"
-              onClick={() => createClient().auth.signOut()}
+              className="rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-medium text-white"
+              onClick={() => {
+                setSelectedId(null);
+                setTourStart("");
+              }}
             >
-              Sign out
+              🚶 Walk inside
             </button>
-          )}
+            {user && (
+              <button
+                className="text-sm text-gray-600 underline"
+                onClick={() => createClient().auth.signOut()}
+              >
+                Sign out
+              </button>
+            )}
+          </div>
         </div>
         <nav className="pointer-events-auto flex gap-2 overflow-x-auto pb-1" aria-label="Filter by type">
           <FilterChip active={filter === null} onClick={() => setFilter(null)}>
@@ -76,14 +97,44 @@ export default function Home() {
         )}
       </header>
 
+      {tourStart !== null && (
+        <Tour
+          places={places}
+          startPlaceName={tourStart || null}
+          onOpenPlace={(name) => {
+            const place = places.find((p) => p.name === name);
+            if (place) setSelectedId(place.id);
+            else setNotice(`${name} isn't open for reviews yet.`);
+          }}
+          onClose={() => {
+            setTourStart(null);
+            setSelectedId(null);
+          }}
+        />
+      )}
+
+      {notice && (
+        <button
+          onClick={() => setNotice(null)}
+          className="fixed inset-x-4 bottom-4 z-[2000] rounded-xl bg-gray-900 px-4 py-3 text-left text-sm text-white shadow-xl sm:left-4 sm:right-auto sm:w-96"
+        >
+          {notice} <span className="text-gray-400">(tap to close)</span>
+        </button>
+      )}
+
       {selected && (
-        <div className="absolute inset-x-0 bottom-0 z-[1000] sm:bottom-4 sm:left-4 sm:right-auto sm:w-96">
+        <div className="fixed inset-x-0 bottom-0 z-[2000] sm:bottom-4 sm:left-4 sm:right-auto sm:w-96">
           <PlaceSheet
             place={selected}
             criteria={criteria}
             user={user}
             onClose={() => setSelectedId(null)}
             onRated={loadPlaces}
+            onLookInside={
+              tourStart === null && sceneForPlace(selected.name)
+                ? () => setTourStart(selected.name)
+                : undefined
+            }
           />
         </div>
       )}

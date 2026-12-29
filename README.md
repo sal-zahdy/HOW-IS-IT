@@ -36,6 +36,14 @@ npx supabase start      # local Postgres, auth and API
 npx supabase db reset   # applies migrations and supabase/seed.sql sample places
 ```
 
+## Walk inside (360° tour)
+
+Tap **Walk inside** on the map, or **Look inside** on a place, to look around the faculty in 360° and walk between spots with the arrows on the floor. Places in the tour (bathrooms, chill spots, halls, cafeterias) are clickable and open the same reviews sheet as the map.
+
+Scenes, arrows and clickable spots are listed in [`src/lib/tour.ts`](src/lib/tour.ts), with step-by-step notes on adding a real photo. The pictures in `public/tour/sample/` are generated placeholders and the app labels them as samples. Add `?debug=1` to the URL and click anywhere in a scene to read the yaw and pitch to paste into the file.
+
+Taking the photos: use a 360° camera (or a phone 360 app) at chest height in the middle of each corridor stretch and each spot, about every 8–10 m along corridors, ideally when they are empty. Export as 2:1 equirectangular JPEGs around 6000×3000.
+
 ## Adding places and admins
 
 New places start as `pending`. To make someone an admin, run in the Supabase SQL editor:

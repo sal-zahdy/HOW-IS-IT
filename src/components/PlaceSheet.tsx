@@ -23,12 +23,15 @@ export function PlaceSheet({
   user,
   onClose,
   onRated,
+  onLookInside,
 }: {
   place: Place;
   criteria: Criterion[];
   user: User | null;
   onClose: () => void;
   onRated: () => void;
+  /** Shown when this place appears in the 360° walk-through. */
+  onLookInside?: () => void;
 }) {
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [rating, setRating] = useState(false);
@@ -77,6 +80,15 @@ export function PlaceSheet({
         <p className="text-sm text-gray-600">Last 30 days: {stats.avg_last_30_days} / 5</p>
       )}
       {place.description && <p className="mt-2 text-sm text-gray-800">{place.description}</p>}
+
+      {onLookInside && (
+        <button
+          onClick={onLookInside}
+          className="mt-3 w-full rounded-lg border border-teal-700 py-2 font-medium text-teal-800"
+        >
+          👀 Look inside (360°)
+        </button>
+      )}
 
       {placeCriteria.length > 0 && stats?.rating_count ? (
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
